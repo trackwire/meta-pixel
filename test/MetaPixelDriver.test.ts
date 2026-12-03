@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Tracker } from '@trackwire/core';
 import type { TrackingDriverConfig } from '@trackwire/core';
+import { FakeConsentDriver, FakeScriptLoader } from '@trackwire/core/testing';
 import { MetaPixelDriver } from '../src';
-import { FakeConsentDriver, FakeScriptLoader } from './support';
 
 interface Fbq {
   (...args: unknown[]): void
