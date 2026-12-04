@@ -1,11 +1,13 @@
 import type {
   CatalogEvent,
+  CatalogEventName,
   CommerceEventName,
   ConsentCategory,
   DriverContext,
   EventRegistrar,
   TrackingDriver,
   TrackingDriverConfig,
+  TrackingEvent,
   TrackingParams,
 } from '@trackwire/core';
 
@@ -39,7 +41,7 @@ interface TrackOptions {
   eventID: string
 }
 
-type MetaCommerceEvent = Exclude<CommerceEventName, 'cart.remove'>;
+type MetaCommerceEvent = Exclude<CommerceEventName, 'cart.remove' | 'cart.view' | 'checkout.shipping_info' | 'order.refund'>;
 
 const COMMERCE_EVENTS: Record<MetaCommerceEvent, string> = {
   'item.view': 'ViewContent',
@@ -48,6 +50,18 @@ const COMMERCE_EVENTS: Record<MetaCommerceEvent, string> = {
   'checkout.payment_info': 'AddPaymentInfo',
   'checkout.purchase': 'Purchase',
 };
+
+const PLAIN_EVENTS = {
+  'subscription.begin': 'Subscribe',
+  'trial.begin': 'StartTrial',
+  'lead.submit': 'Lead',
+  'application.submit': 'SubmitApplication',
+  'appointment.book': 'Schedule',
+  'location.find': 'FindLocation',
+  'donation.complete': 'Donate',
+} satisfies Partial<Record<CatalogEventName, string>>;
+
+type PlainEventName = keyof typeof PLAIN_EVENTS;
 
 export class MetaPixelDriver implements TrackingDriver {
   static readonly driver = 'meta-pixel';
@@ -80,13 +94,19 @@ export class MetaPixelDriver implements TrackingDriver {
   subscribe(events: EventRegistrar): void {
     events.listen('auth.register', event => this.track('CompleteRegistration', { method: event.data.method }));
     events.listen('search.submit', event => this.track('Search', { search_string: event.data.term }));
+    events.listen('item.customize', event => this.track('CustomizeProduct', { content_ids: [String(event.data.id)] }));
     events.listen('wishlist.add', event => this.track('AddToWishlist', {
       content_ids: [String(event.data.id)],
       content_category: event.data.contentType,
     }));
+    events.listen('contact.begin', event => this.track('Contact', { method: event.data.method }));
 
     for (const [name, metaName] of Object.entries(COMMERCE_EVENTS) as Array<[MetaCommerceEvent, string]>) {
       events.listen(name, event => this.commerce(metaName, event));
+    }
+
+    for (const [name, metaName] of Object.entries(PLAIN_EVENTS) as Array<[PlainEventName, string]>) {
+      events.listen(name, event => this.track(metaName, valued(event)));
     }
   }
 
@@ -126,6 +146,10 @@ export class MetaPixelDriver implements TrackingDriver {
     fbq('init', this.pixelId);
     if (this.trackPageView) fbq('track', 'PageView');
   }
+}
+
+function valued({ data, currency }: TrackingEvent): TrackingParams {
+  return data.value === undefined ? {} : { currency, value: data.value };
 }
 
 function createQueue(): Fbq {

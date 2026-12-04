@@ -73,12 +73,35 @@ describe('MetaPixelDriver', () => {
     ]);
   });
 
+  it('sends a value with the non-commerce events that carry one', () => {
+    const { tracker, fbq } = makeTracker({ trackPageView: false });
+    fbq.queue = [];
+
+    tracker.dispatch('item.customize', { id: 12 });
+    tracker.dispatch('contact.begin', { method: 'phone' });
+    tracker.dispatch('subscription.begin', { value: 90 });
+    tracker.dispatch('lead.submit');
+    tracker.dispatch('donation.complete', { value: 25 });
+    tracker.dispatch('appointment.book');
+
+    expect(fbq.queue).toEqual([
+      ['track', 'CustomizeProduct', { content_ids: ['12'] }, undefined],
+      ['track', 'Contact', { method: 'phone' }, undefined],
+      ['track', 'Subscribe', { currency: 'TRY', value: 90 }, undefined],
+      ['track', 'Lead', {}, undefined],
+      ['track', 'Donate', { currency: 'TRY', value: 25 }, undefined],
+      ['track', 'Schedule', {}, undefined],
+    ]);
+  });
+
   it('ignores events without a Meta counterpart', () => {
     const { tracker, fbq } = makeTracker({ trackPageView: false });
     fbq.queue = [];
 
     tracker.dispatch('auth.login', { method: 'email' });
     tracker.dispatch('cart.remove', { value: 0 });
+    tracker.dispatch('order.refund', { value: 300, transactionId: 'order-1' });
+    tracker.dispatch('tutorial.begin');
     tracker.dispatch('story.open');
 
     expect(fbq.queue).toEqual([]);

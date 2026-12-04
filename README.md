@@ -37,18 +37,56 @@ drivers: {
 
 ## Events
 
+### Account
+
 | Event | Meta Pixel event |
 |---|---|
 | `auth.register` | `CompleteRegistration` |
+
+### Content and community
+
+| Event | Meta Pixel event |
+|---|---|
 | `search.submit` | `Search` |
-| `wishlist.add` | `AddToWishlist` |
+
+### Products
+
+| Event | Meta Pixel event |
+|---|---|
 | `item.view` | `ViewContent` |
+| `item.customize` | `CustomizeProduct` |
+| `wishlist.add` | `AddToWishlist` |
+
+### Cart and checkout
+
+| Event | Meta Pixel event |
+|---|---|
 | `cart.add` | `AddToCart` |
 | `checkout.begin` | `InitiateCheckout` |
 | `checkout.payment_info` | `AddPaymentInfo` |
 | `checkout.purchase` | `Purchase` |
 
-Other events, including custom events, are not sent. Commerce events use `transactionId` as the deduplication `eventID`.
+### Subscriptions and donations
+
+| Event | Meta Pixel event |
+|---|---|
+| `subscription.begin` | `Subscribe` |
+| `trial.begin` | `StartTrial` |
+| `donation.complete` | `Donate` |
+
+### Leads
+
+| Event | Meta Pixel event |
+|---|---|
+| `lead.submit` | `Lead` |
+| `application.submit` | `SubmitApplication` |
+| `contact.begin` | `Contact` |
+| `appointment.book` | `Schedule` |
+| `location.find` | `FindLocation` |
+
+### Other events
+
+Other events, including custom events, are not sent. Commerce events use `transactionId` as the deduplication `eventID`. The other events send `value` and `currency` when a `value` is given.
 
 ## Development
 
